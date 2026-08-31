@@ -1,0 +1,292 @@
+<template>
+  <MainLayout>
+    <div class="p-4 bg-white rounded-lg shadow">
+      <!-- Form -->
+      <a-form @finish="getMaintenanceSchedule" :model="form">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4 items-center">
+          <!-- Factory Name -->
+          <div class="flex flex-col">
+            <label class="text-gray-700 font-medium mb-1">Factory Name</label>
+            <a-select
+              show-search
+              :options="factoriesList"
+              v-model="form.factory"
+              placeholder="Select M/C"
+              class="w-full"
+            >
+            </a-select>
+          </div>
+
+          <!-- Date -->
+          <div class="flex gap-2 items-center">
+            <div class="flex-col flex">
+              <label class="text-gray-700 font-medium">Date From</label>
+              <a-date-picker
+                v-model:value="form.startDate"
+                class="mt-1 w-[160px]"
+              />
+            </div>
+            <div class="flex-col flex">
+              <label class="text-gray-700 font-medium">Date To</label>
+              <a-date-picker
+                v-model:value="form.endDate"
+                class="mt-1 w-[160px]"
+              />
+            </div>
+          </div>
+          <div class="flex items-center lg:mt-5">
+            <a-button html-type="submit" type="primary" class="w-24"
+              >Filter</a-button
+            >
+          </div>
+        </div>
+      </a-form>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse border border-gray-300">
+          <thead>
+            <tr class="bg-blue-200">
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Machine Name
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Main Part
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Component Name
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Component ID
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Job Type
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Actual Cost
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Actual Quantity
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Status
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Remark
+              </th>
+              <th class="border border-gray-300 px-4 py-2 font-semibold">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(row, index) in rows"
+              :key="index"
+              :class="{
+                'bg-green-500': row.status === 'Done',
+                'bg-orange-500': row.status === 'WIP',
+                'bg-red-500': row.status === 'Pending',
+              }"
+            >
+              <td class="border border-gray-300 px-4 py-2">
+                {{ row.machineName }}
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                {{ row.mainPart }}
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                {{ row.componentName }}
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                {{ row.componentId }}
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                {{ row.jobType }}
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                <a-input class="text-center" value="1000" />
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                <a-input class="text-center" value="7" />
+              </td>
+              <td class="border border-gray-300 px-4 py-2">
+                <a-select
+                  v-model:value="row.status"
+                  placeholder="Select Status"
+                  style="width: 100px"
+                >
+                  <a-select-option value="Done">Done</a-select-option>
+                  <a-select-option value="WIP">WIP</a-select-option>
+                  <a-select-option value="Pending">Pending</a-select-option>
+                </a-select>
+              </td>
+              <td class="border border-gray-300 px-4 py-2"><a-input /></td>
+              <td class="border border-gray-300 px-4 py-2">
+                <button class="p-2 px-4 bg-blue-500 text-white rounded-lg">
+                  Submit
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <!-- <div class="mt-4">
+          <a-button type="primary">Submit</a-button>
+        </div> -->
+      </div>
+    </div>
+  </MainLayout>
+</template>
+
+<script setup>
+import { onMounted, reactive, ref } from "vue";
+import MainLayout from "@/components/layout/MainLayout.vue";
+import { showNotification } from "../../utilities/notification";
+import { getTokenConfig } from "../../utilities/tokenConfig";
+import { apiBase } from "../../config";
+import axios from "axios";
+
+const rows = ref([
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Check",
+    status: "Done",
+    remark: "",
+  },
+  {
+    machineName: "IMM A2-564T",
+    mainPart: "58793331",
+    componentName: "Hydraulic Oil",
+    componentId: "9877899996",
+    jobType: "Clean",
+    status: "Done",
+    remark: "",
+  },
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Repair",
+    status: "WIP",
+    remark: "WIP",
+  },
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Change",
+    status: "WIP",
+    remark: "WIP",
+  },
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Catalog Instruction - C",
+    status: "Done",
+    remark: "",
+  },
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Catalog Instruction - C",
+    status: "Pending",
+    remark: "",
+  },
+  {
+    machineName: "IMM A1-260T",
+    mainPart: "85499977",
+    componentName: "Grease EP-1",
+    componentId: "5879879956",
+    jobType: "Catalog Instruction - C",
+    status: "Pending",
+    remark: "",
+  },
+]);
+
+const maintenanceScheduleList = ref([]);
+const isLoading = ref(false);
+const factoriesList = ref([]);
+
+const getFactory = async () => {
+  try {
+    isLoading.value = true;
+    const response = await axios.get(`${apiBase}/factories`, getTokenConfig());
+    if (response?.status == 200) {
+      factoriesList.value = response?.data?.map((factory) => ({
+        label: factory.FactoryName,
+        value: factory.FactoryID,
+      }));
+
+      isLoading.value = false;
+    }
+  } catch (error) {
+    console.error("Error fetching permissions:", error);
+    factoriesList.value = [];
+    showNotification(
+      "error",
+      error?.message || "An error occurred while fetching data."
+    );
+    isLoading.value = false;
+  }
+};
+
+onMounted(() => {
+  getFactory();
+});
+
+const form = reactive({
+  factory: "",
+  startDate: "",
+  endDate: "",
+});
+
+console.log("Formmmmmmmm", form.value);
+
+const getMaintenanceSchedule = async () => {
+  // const payload = {
+  //   startDate: "2024-11-01",
+  //   endDate: "2024-11-03",
+  //   factory: 1,
+  // };
+
+  try {
+    isLoading.value = true;
+    const response = await axios.post(
+      `${apiBase}/get_maintenance_schedule`,
+      form,
+      getTokenConfig()
+    );
+    if (response?.status == 200) {
+      console.log(response.data);
+      maintenanceScheduleList.value = response?.data?.data;
+      console.log(maintenanceScheduleList.value);
+      isLoading.value = false;
+    }
+  } catch (error) {
+    console.error("Error fetching permissions:", error);
+    maintenanceScheduleList.value = [];
+    showNotification(
+      "error",
+      error?.message || "An error occurred while fetching data."
+    );
+    isLoading.value = false;
+  }
+};
+
+// onMounted(() => {
+//   getMaintenanceSchedule();
+// });
+</script>
+
+<style scoped>
+tr td {
+  text-align: center;
+}
+</style>
