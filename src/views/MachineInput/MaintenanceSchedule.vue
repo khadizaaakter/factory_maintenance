@@ -34,8 +34,11 @@
         </div>
 
         <!-- Submit Button -->
-        <div class="flex items-end">
+        <div class="flex items-end gap-2">
           <a-button type="primary" @click="getMaintenanceSchedule">Filter</a-button>
+          <a-button @click="goToMachineInfo" class="machine-info-btn">
+            Machine Information
+          </a-button>
         </div>
       </div>
 
@@ -262,6 +265,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import MainLayout from "@/components/layout/MainLayout.vue";
 import axios from "axios";
 import { apiBase } from "../../config";
@@ -275,6 +279,12 @@ import {
   ToolOutlined,
   SyncOutlined,
 } from "@ant-design/icons-vue";
+
+const router = useRouter();
+
+const goToMachineInfo = () => {
+  router.push({ name: "machineInfo" });
+};
 
 // Reactive state
 const units = ref([]);
@@ -676,5 +686,17 @@ const saveSchedule = async (row) => {
   background-color: #1677ff !important;
   border-color: #1677ff !important;
   color: #fff;
+}
+
+.machine-info-btn {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #fff !important;
+}
+
+.machine-info-btn:hover {
+  background-color: #15803d !important;
+  border-color: #15803d !important;
+  color: #fff !important;
 }
 </style>
